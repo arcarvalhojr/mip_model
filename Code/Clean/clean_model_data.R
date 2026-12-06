@@ -1,7 +1,5 @@
 #### Clean data for mip model analysis ###################################
 
-# Here the raw data for damns and fetus related analysis will be cleaned and
-# saved into .rds files.
 
 # import libraries --------------------------------------------------------
 library(tidyverse)

@@ -14,20 +14,20 @@ library(performance)  # For model performance checks
 comp_dams <- readRDS("Data/Clean_data/comp_dams.rds")
 
 
-# analyse of infection*genotype on the chances of ptd ---------------------
+# analyse of infection*substrain on the chances of ptd ---------------------
 
 # looking the data
 ggplot2::ggplot(comp_dams, aes(x = infection, fill = ptd)) +
   geom_bar(position = position_dodge()) +
-  facet_wrap(~ genotype) 
+  facet_wrap(~ substrain) 
 
 
 comp_dams %>% 
-  dplyr::group_by(genotype, infection) %>% 
+  dplyr::group_by(substrain, infection) %>% 
   dplyr::count(ptd)
 
 # glm model
-glm_ptd <- glm(ptd ~ infection * genotype, data = comp_dams,
+glm_ptd <- glm(ptd ~ infection * substrain, data = comp_dams,
                family = "binomial")
 
 # model diagnostic
@@ -43,22 +43,22 @@ performance::model_performance(glm_ptd)
 summary(glm_ptd)
 
 
-# analyse of infection*genotype on spleen weight --------------------------
+# analyse of infection*substrain on spleen weight --------------------------
 
 # Looking the data
 ggplot2::ggplot(comp_dams, aes(x= infection, y= spleen_w, fill= infection)) +
   geom_boxplot(show.legend = FALSE) +
-  facet_wrap(~genotype) +
+  facet_wrap(~substrain) +
   theme_bw()
 
 comp_dams %>% 
-  dplyr::group_by(genotype, infection) %>% 
+  dplyr::group_by(substrain, infection) %>% 
   dplyr::summarise(n_obs = sum(!is.na(spleen_w)),
                    n_NA = sum(is.na(spleen_w)))
 
 
 #  glm model
-glm_sw <- glm(spleen_w ~ infection * genotype, data= comp_dams)
+glm_sw <- glm(spleen_w ~ infection * substrain, data= comp_dams)
 
 
 # model diagnostic
@@ -73,16 +73,16 @@ performance::model_performance(glm_sw)
 summary(glm_sw)
 
 
-# analyse of infection*genotype on leucocytes count -----------------------
+# analyse of infection*substrain on leucocytes count -----------------------
 
 # Looking the data
 ggplot2::ggplot(comp_dams, aes(x = infection, y = wbc, fill = infection)) +
   geom_boxplot(show.legend = FALSE) +
-  facet_wrap(~ genotype) + 
+  facet_wrap(~ substrain) + 
   theme_bw()
 
 # glm model
-glm_wbc <- glm(wbc ~ infection * genotype, data = comp_dams)
+glm_wbc <- glm(wbc ~ infection * substrain, data = comp_dams)
 
 
 # model diagnostic
@@ -94,22 +94,22 @@ performance::model_performance(glm_wbc)
 
 summary(glm_wbc)
 
-# analyse of infection*genotype on limphocytes ----------------------------
+# analyse of infection*substrain on limphocytes ----------------------------
 
 # Looking the data
 ggplot2::ggplot(comp_dams,
                 aes(x= infection, y= lymph, fill= infection)) +
   geom_boxplot(show.legend = FALSE) +
-  facet_wrap(~ genotype) +
+  facet_wrap(~ substrain) +
   theme_bw()
 
 comp_dams %>% 
-  dplyr::group_by(genotype, infection) %>% 
+  dplyr::group_by(substrain, infection) %>% 
   dplyr::summarise(n_obs = sum(!is.na(lymph)),
                    n_NA = sum(is.na(lymph)))
 
 # glm model
-glm_lymph <- glm(lymph ~ infection * genotype, data = comp_dams)
+glm_lymph <- glm(lymph ~ infection * substrain, data = comp_dams)
 
 
 # model diagnostic
@@ -122,22 +122,22 @@ performance::model_performance(glm_lymph)
 summary(glm_lymph)
 
 
-# analyse of infection*genotype on granulocytes ---------------------------
+# analyse of infection*substrain on granulocytes ---------------------------
 
 # Looking the data
 ggplot2::ggplot(comp_dams,
                 aes(x= infection, y= gran, fill= infection)) +
   geom_boxplot(show.legend = FALSE) +
-  facet_wrap(~ genotype) +
+  facet_wrap(~ substrain) +
   theme_bw()
 
 comp_dams %>% 
-  dplyr::group_by(genotype, infection) %>% 
+  dplyr::group_by(substrain, infection) %>% 
   dplyr::summarise(n_obs = sum(!is.na(gran)),
                    n_NA = sum(is.na(gran)))
 
 # glm model
-glm_gran <- glm(gran ~ infection * genotype, data = comp_dams)
+glm_gran <- glm(gran ~ infection * substrain, data = comp_dams)
 
 
 # model diagnostic
@@ -149,22 +149,22 @@ performance::model_performance(glm_gran)
 summary(glm_gran)
 
 
-# analyse of infection*genotype on momocytes ------------------------------
+# analyse of infection*substrain on momocytes ------------------------------
 
 # Looking the data
 ggplot2::ggplot(comp_dams,
                 aes(x= infection, y= mon, fill= infection)) +
   geom_boxplot(show.legend = FALSE) +
-  facet_wrap(~ genotype) +
+  facet_wrap(~ substrain) +
   theme_bw()
 
 comp_dams %>% 
-  dplyr::group_by(genotype, infection) %>% 
+  dplyr::group_by(substrain, infection) %>% 
   dplyr::summarise(n_obs = sum(!is.na(mon)),
                    n_NA = sum(is.na(mon)))
 
 # glm model
-glm_mon <- glm(mon ~ infection * genotype, data = comp_dams)
+glm_mon <- glm(mon ~ infection * substrain, data = comp_dams)
 
 
 # model diagnostic
