@@ -179,11 +179,16 @@ summary(glm_mon)
 
 # save model output -------------------------------------------------------
 
+# import functions
+source("Code/Utils/functions.R")
+
+
 model_list <- dplyr::tibble(
   model_name = c("spleen weight", "leucocytes", "lymphocytes",
                  "granulocytes", "monocytes", "ptd"),
   model_output = list(glm_sw, glm_wbc, glm_lymph,
                       glm_gran, glm_mon, glm_ptd)
-)
+) %>% 
+  dplyr::mutate(res = purrr::map(model_output, extract_results))
 
 #saveRDS(model_list, "Code/Results/supfig1_model_outputs.rds")

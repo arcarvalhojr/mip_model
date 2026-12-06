@@ -37,9 +37,6 @@ comp_dams %>%
 glm_mcp1_sr <- glm(mcp1_sr ~ genotype, data = comp_dams)
 
 
-glm_mcp1_sr <- glm(mcp1_sr ~ genotype, family = Gamma(link = "identity"),
-                   data = comp_dams)
-
 # model diagnostic
 DHARMa::simulateResiduals(fittedModel = glm_mcp1_sr, plot = TRUE)
 
@@ -293,6 +290,10 @@ summary(glm_ifn_pl)
 
 # save model outpput ------------------------------------------------------
 
+# import functions
+source("Code/Utils/functions.R")
+
+
 models_list <- dplyr::tibble(
   model_name = c("serum mcp-1", "serum ifn", "serum tnf",
                  "spleen mcp-1", "spleen ifn", "spleen tnf", "spleen il-10",
@@ -300,7 +301,8 @@ models_list <- dplyr::tibble(
   model_output = list(glm_mcp1_sr, glm_ifn_sr, glm_tnf_sr, glm_mcp1_sp,
                       glm_ifn_sp, glm_tnf_sp, glm_il10_sp, glm_mcp1_pl,
                       glm_ifn_pl)
-)
+) %>% 
+  dplyr::mutate(res = purrr::map(model_output, extract_results))
 
 
 #saveRDS(models_list, "Code/Results/fig5_model_outputs.rds")
@@ -341,5 +343,4 @@ comp_cytok_long <- comp_dams_ctk_long %>%
 
 dplyr::glimpse(comp_cytok_long)
 
-# save data
 #saveRDS(comp_cytok_long, "Data/Clean_data/comp_cytok_long.rds")

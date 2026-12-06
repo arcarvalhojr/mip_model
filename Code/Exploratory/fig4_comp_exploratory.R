@@ -265,12 +265,17 @@ summary(glmm_fv)
 
 # save model outputs ------------------------------------------------------
 
+# import functions
+source("Code/Utils/functions.R")
+
+
 models_list <- dplyr::tibble(
   model_name = c("fetal weight", "placental weight", "fw/pw ratio",
                 "vascular space", "fgr", "fetal viability"),
   model_output = list(lmm_fw, lmm_pw, lmm_ratio,
                       lmm_vs, glmm_fgr, glmm_fv)
-)
+) %>% 
+  dplyr::mutate(res = purrr::map(model_output, extract_results))
 
 
 #saveRDS(models_list, "Code/Results/fig4_model_outputs.rds")

@@ -39,11 +39,18 @@ glm_parasitemia <- glm(parasitemia ~ preg * genotype, data = comp_parasitemia)
 # model diagnostic
 DHARMa::simulateResiduals(fittedModel = glm_parasitemia, plot = TRUE)
 
+#trying another family
+glm_parasitemia2 <- glm(parasitemia ~ preg * genotype,
+                        family = Gamma(link = "identity"),
+                        data = comp_parasitemia)
+
+# model diagnostic
+DHARMa::simulateResiduals(fittedModel = glm_parasitemia2, plot = TRUE)
 
 # model output
-performance::model_performance(glm_parasitemia)
+performance::model_performance(glm_parasitemia2)
 
-summary(glm_parasitemia)
+summary(glm_parasitemia2)
 
 
 # analyse of genotype on placental pb18s ----------------------------------
@@ -152,11 +159,16 @@ summary(glm_hgb)
 
 # Save models output ------------------------------------------------------
 
+# import functions
+source("Code/Utils/functions.R")
+
+
 models_list <- dplyr::tibble(
   model_name = c("peripheral parasitemia", "pb18s expression",
                   "erythrocytes", "hematocrite", "hemoglobin"),
-  model_output = list(glm_parasitemia, glm_pb18s, glm_rbc, glm_hct, glm_hgb)
-)
+  model_output = list(glm_parasitemia2, glm_pb18s, glm_rbc, glm_hct, glm_hgb)
+) %>% 
+  dplyr::mutate(res = purrr::map(model_output, extract_results))
 
 
 #saveRDS(models_list, "Code/Results/fig3_model_outputs.rds")
