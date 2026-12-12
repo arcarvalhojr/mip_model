@@ -181,7 +181,7 @@ performance::check_predictions(glmm_fgr) %>%
 performance::check_collinearity(glmm_fgr)
 
 # saving data set
-#saveRDS(comp_percentile_fw, "Data/Clean_data/comp_fgr_clean.rds")
+#saveRDS(comp_percentile_fw, "Data/Clean_data/comp_fgr.rds")
 
 # model output
 performance::model_performance(glmm_fgr)
