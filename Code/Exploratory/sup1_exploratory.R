@@ -191,4 +191,4 @@ model_list <- dplyr::tibble(
 ) %>% 
   dplyr::mutate(res = purrr::map(model_output, extract_results))
 
-#saveRDS(model_list, "Code/Results/supfig1_model_outputs.rds")
+#saveRDS(model_list, "Code/Results/supfig2_model_outputs.rds")
