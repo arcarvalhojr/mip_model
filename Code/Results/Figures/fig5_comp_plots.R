@@ -19,8 +19,6 @@ model_cytok <- readRDS("Data/Clean_data/comp_cytok_long.rds")
 models_output <- readRDS("Code/Results/fig5_model_outputs.rds")
 
 
-
-
 # necessary function ------------------------------------------------------
 
 # these functions were adapted from this answer by Claus Wilke:
@@ -31,7 +29,7 @@ models_output <- readRDS("Code/Results/fig5_model_outputs.rds")
 element_textbox_highlight <- function(..., hi.labels = NULL, hi.fill = NULL,
                                       hi.col = NULL, hi.box.col = NULL, hi.family = NULL) {
   structure(
-    c(element_textbox(...),
+    c(ggtext::element_textbox(...),
       list(hi.labels = hi.labels, hi.fill = hi.fill, hi.col = hi.col, hi.box.col = hi.box.col, hi.family = hi.family)
     ),
     class = c("element_textbox_highlight", "element_textbox", "element_text", "element")
@@ -56,64 +54,41 @@ element_grob.element_textbox_highlight <- function(element, label = "", ...) {
 models <- models_output %>%
   tidyr::separate(model_name, into = c("region_name", "cytokine_name"), sep = " ") %>%
   dplyr::mutate(
-    region = case_when(
+    region = dplyr::case_when(
       region_name == "serum" ~ "sr",
       region_name == "spleen" ~ "sp",
-      region_name == "placenta" ~ "pl"
-    ),
-    cytokine = case_when(
+      region_name == "placenta" ~ "pl"),
+    cytokine = dplyr::case_when(
       cytokine_name == "mcp-1" ~ "mcp1",
       cytokine_name == "ifn" ~ "ifn",
       cytokine_name == "tnf" ~ "tnf",
-      cytokine_name == "il-10" ~ "il10"
-    ),
-    model_type = case_when(
+      cytokine_name == "il-10" ~ "il10"),
+    model_type = dplyr::case_when(
       region == "sp" & cytokine == "il10" ~ "interaction",
       region == "pl" & cytokine == "mcp1" ~ "interaction",
-      TRUE ~ "genotype_only"
-    )
-  )
+      TRUE                                ~ "substrain_only"),
+    region = factor(region,   levels = levels(model_cytok$region)),
+    cytokine = factor(cytokine, levels = levels(model_cytok$cytokine)))
 
-# get p-values for models without infection group
-stats_genotype <- models %>%
-  dplyr::filter(model_type == "genotype_only") %>%
-  dplyr::mutate(
-    stats = purrr::map(model_output, ~
-                         emmeans::emmeans(.x, ~ genotype) %>%
-                         emmeans::contrast("pairwise") %>%
-                         broom::tidy()
-    )
-  ) %>%
-  tidyr::unnest(stats) %>%
-  dplyr::mutate(
-    group1 = "bntac",
-    group2 = "bj",
-    p_label = scales::pvalue(p.value, accuracy = 0.001, add_p = TRUE)
-  ) %>%
-  dplyr::left_join(
-    model_cytok %>%
-      group_by(region, cytokine) %>%
-      summarise(y.position = max(value, na.rm = TRUE) * 1.1),
-    by = c("region", "cytokine")
-  )
 
-#get interaction p-value for groups
-# stats_interaction <- models %>%
-#   dplyr::filter(model_type == "interaction") %>%
-#   dplyr::mutate(
-#     stats = purrr::map(model_output, ~
-#                          broom::tidy(.x) %>%
-#                          filter(stringr::str_detect(term, ":"))
-#     )
-#   ) %>%
-#   tidyr::unnest(stats) %>%
-#   dplyr::mutate(
-#     label = ifelse(
-#       p.value < 0.001,
-#       "**Interaction:** <i>p</i> &lt; 0.001",
-#       glue::glue("Interaction: p={signif(p.value, 2)}")
-#     )
-#   )
+# y position per facet
+ypos <- model_cytok %>%
+  dplyr::group_by(region, cytokine) %>%
+  dplyr::summarise(y.position = max(value, na.rm = TRUE) * 1.1, .groups = "drop")
+
+# for pvalues
+brk <- models %>%
+  dplyr::mutate(comp = purrr::map(res, "comparisons")) %>%
+  dplyr::select(region, cytokine, model_type, comp) %>%
+  tidyr::unnest(comp) %>%
+  dplyr::rename(dplyr::any_of(c(substrain = "genotype"))) %>%
+  dplyr::mutate(
+    x_pos = as.numeric(factor(substrain, levels = c("bntac", "bj"))),
+    xmin = dplyr::if_else(model_type == "interaction", x_pos - 0.25, 1),
+    xmax = dplyr::if_else(model_type == "interaction", x_pos + 0.25, 2),
+    group1 = "a", group2 = "b",              
+    p_label = scales::pvalue(p.value, accuracy = 0.001, add_p = TRUE)) %>%
+  dplyr::left_join(ypos, by = c("region", "cytokine"))
 
 
 # cytkokine grid plot -----------------------------------------------------
@@ -124,8 +99,8 @@ labels <- c(
   "tnf" = "TNF",
   "il10" = "IL-10",
   "pl" = "PLACENTA",
-  "sr" = "SORO",
-  "sp" = "BAÇO"
+  "sr" = "SERUM",
+  "sp" = "SPLEEN"
 )
 
 
@@ -137,16 +112,16 @@ cytok_labels <- c(
 )
 
 
-# create the plot
-ggplot2::ggplot(model_cytok, aes(x = genotype, y = value, fill = infection)) +
+# grid plot
+fig <- ggplot2::ggplot(model_cytok, aes(x = substrain, y = value, fill = infection)) +
+  ggbeeswarm::geom_quasirandom(shape= 21, size= 4.5, color= "black",
+                               dodge.width = 1) +
   stat_summary(fun.data = ggpubr::mean_sd, geom = "errorbar", color= "black",
                width= 0.3, show.legend = FALSE,
                position = position_dodge(1)) + 
   stat_summary(fun= mean, show.legend = FALSE, geom = "crossbar",
                width= 0.5, color= "black",
                position = position_dodge(1)) + 
-  ggbeeswarm::geom_quasirandom(shape= 21, size= 4.5, color= "black",
-                   dodge.width = 1) +
   facet_wrap(region ~ cytokine, scales = "free", drop = TRUE,
              labeller = as_labeller(labels)) +
   labs(x = NULL, y = "Cytokines") +
@@ -173,31 +148,11 @@ ggplot2::ggplot(model_cytok, aes(x = genotype, y = value, fill = infection)) +
           padding = margin(5, 0, 3, 0), margin = margin(0, 1, 3, 1),
           hi.labels = cytok_labels,
           hi.fill = "#cccccc", hi.box.col = "black", hi.col = "black")) +
-  ggpubr::stat_pvalue_manual(
-    stats_genotype,
-    label = "p_label",
-    xmin = "group1",
-    xmax = "group2",
-    tip.length = 0.01,
-    label.size = 5
-  ) 
-
-
-  # ggtext::geom_richtext(
-  #   data = stats_interaction,
-  #   aes(
-  #     x = Inf,
-  #     y = Inf,
-  #     label = label
-  #   ),
-  #   inherit.aes = FALSE,
-  #   hjust = 1.05,
-  #   vjust = 1.3,
-  #   size = 4.5,
-  #   fill = NA,
-  #   label.color = NA
-  # )
+  ggpubr::stat_pvalue_manual(brk, label = "p_label",
+                             xmin = "xmin", xmax = "xmax",
+                             tip.length = 0.01, label.size = 5)
 
         
-ggsave("Images/Plots/comp_cytokines.png", width = 14, height = 13)  
-  
+# ggsave("figure5.png", fig,
+#        width = 20, height = 18, units = "in", dpi = 300)  
+#   
